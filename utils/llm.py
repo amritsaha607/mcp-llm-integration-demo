@@ -30,25 +30,50 @@ class LLM:
             'content': content,
         }
 
-    def get_response(self, messages=None, model_name: str = ''):
+    def get_response(self,
+                     messages,
+                     response_schema: object = str,
+                     model_name: str = ''):
+
         if messages is None:
             messages = self.messages
 
         if len(model_name) == 0:
             model_name = self.default_model
 
-        completion = self.agent.chat.completions.create(
+        if response_schema is str or response_schema is None:
+            completion = self.agent.chat.completions.create(
+                model=model_name,
+                messages=messages,
+            )
+            return completion.choices[0].message.content
+
+        completion = self.agent.chat.completions.parse(
             model=model_name,
             messages=messages,
+            response_format=response_schema,
         )
-        return completion.choices[0].message.content
+        message = completion.choices[0].message
+        if message.parsed:
+            print(message.parsed.tools)
+        else:
+            print(message.refusal)
+            raise RuntimeError("Refused prompt request: " + message.refusal)
 
-    def predict(self, prompt):
+        return message.parsed
 
+    def predict(self,
+                prompt,
+                response_schema: object = str,
+                model_name: str = ''):
+
+        print("Prompt: ", prompt)
         user_prompt_message = self.create_message('user', prompt)
 
         messages = self.messages + [user_prompt_message]
-        response = self.get_response(messages)
+        response = self.get_response(messages,
+                                     response_schema=response_schema,
+                                     model_name=model_name)
 
         if self.read_only is False:
             messages += self.create_message('assistant', response)

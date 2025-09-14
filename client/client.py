@@ -1,6 +1,7 @@
 from fastmcp import Client
 
 from client.orchestrator import Orchestrator
+from client.samples import *
 from client.utils import (API_KEY_LOCATION, BASE_URL, DEFAULT_MODEL_NAME,
                           LOCAL_BOOKS_MCP_SERVER_URL)
 from utils.llm import LLM
@@ -11,7 +12,7 @@ model = LLM(
     system_prompt='You are a helpful LLM',
     api_key=API_KEY,
     read_only=True,
-    default_model=DEFAULT_MODEL_NAME
+    default_model=DEFAULT_MODEL_NAME,
 )
 
 
@@ -38,5 +39,5 @@ async def mcp_client():
         # await use_tool(client, "get_unique_authors", {})
 
         # Perform user action
-        user_prompt_no_tool_use = "hi"
-        await orchestrator.perform_user_requested_action(user_prompt_no_tool_use)
+        # await orchestrator.perform_user_requested_action(PROMPT_NO_TOOL_REQUIRED)
+        await orchestrator.perform_user_requested_action(PROMPT_ONE_TOOL_REQUIRED)
