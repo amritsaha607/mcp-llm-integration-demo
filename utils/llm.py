@@ -33,7 +33,8 @@ class LLM:
     def get_response(self,
                      messages,
                      response_schema: object = str,
-                     model_name: str = ''):
+                     model_name: str = '',
+                     tools: list = []):
 
         if messages is None:
             messages = self.messages
@@ -45,6 +46,7 @@ class LLM:
             completion = self.agent.chat.completions.create(
                 model=model_name,
                 messages=messages,
+                tools=tools,
             )
             return completion.choices[0].message.content
 
@@ -52,12 +54,10 @@ class LLM:
             model=model_name,
             messages=messages,
             response_format=response_schema,
+            tools=tools,
         )
         message = completion.choices[0].message
-        if message.parsed:
-            print(message.parsed.tools)
-        else:
-            print(message.refusal)
+        if not message.parsed:
             raise RuntimeError("Refused prompt request: " + message.refusal)
 
         return message.parsed
@@ -65,15 +65,16 @@ class LLM:
     def predict(self,
                 prompt,
                 response_schema: object = str,
-                model_name: str = ''):
+                model_name: str = '',
+                tools: list = []):
 
-        print("Prompt: ", prompt)
         user_prompt_message = self.create_message('user', prompt)
 
         messages = self.messages + [user_prompt_message]
         response = self.get_response(messages,
                                      response_schema=response_schema,
-                                     model_name=model_name)
+                                     model_name=model_name,
+                                     tools=tools)
 
         if self.read_only is False:
             messages += self.create_message('assistant', response)
