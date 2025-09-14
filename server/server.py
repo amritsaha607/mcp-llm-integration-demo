@@ -36,3 +36,31 @@ async def get_unique_authors():
     return {
         'authors': list(authors),
     }
+
+
+@mcp.tool()
+async def get_books_by_prefix(prefix: str):
+    books = [item for item in books_data
+             if item['book'].__startswith__(prefix)]
+    return {
+        'books': books,
+    }
+
+
+@mcp.tool()
+async def get_books_in_year_range(start_year, end_year):
+    books = [item for item in books_data
+             if item['publication_year'] >= start_year
+             and item['publication_year'] <= end_year]
+    return {
+        'books': books,
+    }
+
+
+@mcp.tool()
+async def get_books_by_author(author_name: str):
+    books = [item for item in books_data
+             if item['author'] == author_name]
+    return {
+        'books': books,
+    }
