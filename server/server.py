@@ -2,12 +2,15 @@ import json
 
 from fastmcp import FastMCP
 
-from utils.constants import BOOKS_DATA_LOCATION
+from server.utils import BOOKS_DATA_LOCATION, props
 from utils.llm import LLM
 
-API_KEY = open('resources/api-key.txt', 'r').read()
+API_KEY_LOCATION = props['llm']['apiKey']
+BASE_URL = props['llm']['baseUrl']
+
+API_KEY = open(API_KEY_LOCATION, 'r').read()
 model = LLM(
-    base_url='https://openrouter.ai/api/v1',
+    base_url=BASE_URL,
     system_prompt='You are a helpful LLM',
     api_key=API_KEY,
     read_only=True,
